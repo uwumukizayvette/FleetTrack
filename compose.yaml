@@ -1,0 +1,49 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: fleettrack
+      POSTGRES_USER: fleettrack
+      POSTGRES_PASSWORD: local-demo-only
+    volumes:
+      - fleettrack-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fleettrack -d fleettrack"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [fleettrack]
+
+  api:
+    build: ./backend
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      DATABASE_URL: postgres://fleettrack:local-demo-only@db:5432/fleettrack
+      SESSION_SECRET: local-only-change-this-secret-before-deploying-anywhere
+      SESSION_COOKIE_SECURE: "false"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks: [fleettrack]
+
+  web:
+    build: ./frontend
+    ports:
+      - "8080:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+    networks: [fleettrack]
+
+volumes:
+  fleettrack-data:
+
+networks:
+  fleettrack:
+    driver: bridge
