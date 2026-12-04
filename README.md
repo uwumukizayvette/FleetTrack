@@ -39,3 +39,6 @@ The browser talks to `/api`; Nginx proxies that path to the API over the Compose
 Vehicle API routes require a signed-in session. Authentication uses an HTTP-only, same-site cookie; set `SESSION_COOKIE_SECURE=true` when serving the application over HTTPS.
 
 This is a teaching/demo application, not a production fleet or safety management system. Records are synthetic and authentication is intentionally out of scope.
+## Version Control Workflow
+
+FleetTrack uses Git feature branches to manage development changes separately from the stable main branch. Changes are committed before being merged into main.
